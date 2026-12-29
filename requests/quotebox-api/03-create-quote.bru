@@ -1,0 +1,21 @@
+meta {
+  name: create-quote
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseURL}}/quotes
+  body: json
+  auth: none
+}
+
+body:json {
+  { "text": " Keep going " }
+}
+
+assert {
+  res.status: eq 201
+  res.body.id: isNumber
+  res.body.text: eq Keep going
+}

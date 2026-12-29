@@ -1,71 +1,73 @@
 # QuoteBox API
 
-Starter for **Mini Project: QuoteBox API | Build & Ship**. Build a small Express API that stores quotes in memory, test it with an API client, and open a pull request in your own repository.
+A small Express and TypeScript API that saves a quote and reads it back. Quotes are kept in memory, so the list is empty again after a restart. There is no database and no frontend.
 
-## Get started
+## Set up and run
 
-1. On GitHub, choose **Fork** and create the fork under your account. Keep the default repository name, `quotebox-api-starter`.
-2. On your fork, choose **Code → HTTPS** and copy its URL. Clone it, open its folder, and create a branch called `build-quotebox`:
+You need Node.js 20.6 or later. Check with `node -v`.
+
+1. Clone this repository and open its folder:
 
    ```bash
-   git clone <URL-from-your-fork>
+   git clone <repository-url>
    cd quotebox-api-starter
-   git switch -c build-quotebox
    ```
 
-3. Use Node.js 20.6 or later. In the project folder, run `npm ci`. Create a file named `.env` at the same level as `package.json` with this line:
+   To review the pull request before it is merged, also run `git switch build-quotebox`.
+
+2. Install the packages:
+
+   ```bash
+   npm ci
+   ```
+
+3. Create a file named `.env` beside `package.json`, using `.env.example` as a guide:
 
    ```dotenv
    PORT=3000
    ```
 
-4. Run `npm run dev`. Then open `http://localhost:3000/health`. You should see `Cannot GET /health` at first: Express is running, but **you have not added the route yet**. Stop the server with **Ctrl+C** before restarting it after an edit.
+4. Start the server:
 
-> The starter uses port 3000 until you implement `loadConfig`. Do not commit `.env`; `.env.example` is the shared example.
+   ```bash
+   npm run dev
+   ```
 
-## Project files
+   You should see `QuoteBox is running at http://localhost:3000`. Stop it with **Ctrl+C**.
 
-| Path | Job |
-| --- | --- |
-| `src/index.ts` | Read config and start listening. |
-| `src/app.ts` | Build the Express app and add routes. |
-| `src/config.ts` | Check the port setting and convert it to a number. |
-| `src/types.ts` | Describe a saved quote in TypeScript. |
-| `requests/` | Save your API client collection here. |
-| `.env.example` | Show which setting a new copy needs. |
+`PORT` must be a whole number from 1 to 65535. If it is missing, blank or invalid, the server stops with an error that says what to fix. `.env` is ignored by Git.
 
 ## Routes
 
-| Request | What to build |
+| Request | Reply |
 | --- | --- |
-| `GET /health` | `200` and `{"status":"ok"}`. |
-| `GET /quotes` | `200` and an array of saved quotes. Starts empty. |
-| `POST /quotes` | Accept JSON with a non-blank `text` string. Trim it, save it, and reply `201` with the saved `{ id, text }`. |
-| `POST /quotes` with invalid input | `400` and `{"error":"text must be a non-empty string"}`. Save nothing. |
-| Unknown route | `404` and `{"error":"Route not found"}`. |
+| `GET /health` | `200` and `{"status":"ok"}` |
+| `GET /quotes` | `200` and an array of saved quotes. Starts as `[]` |
+| `POST /quotes` with `{"text":" Keep going "}` | `201` and the saved quote, `{"id":1,"text":"Keep going"}` |
+| `POST /quotes` with missing, blank or non-string `text` | `400` and `{"error":"text must be a non-empty string"}`. Nothing is saved |
+| Any other route | `404` and `{"error":"Route not found"}` |
 
-Quotes disappear when the server restarts. There is no database.
+## Open and run the request collection
+
+The collection is in `requests/quotebox-api` and opens in [Bruno](https://www.usebruno.com/), a free API client.
+
+1. **Restart the server** so the list starts empty.
+2. In Bruno, choose **Open Collection** and select the `requests/quotebox-api` folder.
+3. Choose the **local** environment at the top right. It sets `baseURL` to `http://localhost:3000`. Change it there if your `PORT` is different.
+4. Send the requests in order, from `health` to `unknown-route`. Each one has assertions, shown in the **Tests** tab of the response.
+
+`list-after-rejected` comes after the three rejected requests. It should show only the one valid quote, which proves that nothing invalid was saved.
 
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Read `.env` and run the TypeScript entry file. |
-| `npm run typecheck` | Check types without generating files. |
-| `npm run build` | Compile TypeScript into `dist/`. |
-
-## Before opening your pull request
-
-- [ ] Replace starter TODOs and check the port comes from `.env`.
-- [ ] Save a collection in `requests/` covering successful and failed requests.
-- [ ] Run `npm run typecheck`.
-- [ ] Update this README to describe the finished API, how to run it, and how to open and use your collection.
-- [ ] Fill in the AI review note below using your own results.
-
-Push `build-quotebox` to your fork. Open a pull request with **your fork** as the base repository, **`main`** as the base branch, and **`build-quotebox`** as the compare branch. Leave it open and submit its URL. Do not send the pull request to the original Kalvium repository.
+| `npm run dev` | Reads `.env` and starts the server |
+| `npm run typecheck` | Checks types without generating files |
+| `npm run build` | Compiles TypeScript into `dist/` |
 
 ## AI review note
 
-- **What I asked AI to draft:** TODO
-- **How I checked it:** TODO
-- **What I changed, or kept and why:** TODO
+- **What AI drafted:** AI drafted `src/config.ts`, the routes in `src/app.ts`, the Bruno collection and this README, starting from the Kalvium starter.
+- **How I checked it:** I started the server on my laptop and ran the 8-request collection in Bruno. All 8 passed. `create-quote` returned `201`, and missing, blank and number text each returned `400`. The list afterwards still held only the one valid quote. `npm run typecheck` also passed.
+- **What I changed, or kept and why:** I kept the draft as it was. Broken JSON such as `{bad` returns `400` as Express's default HTML page, not JSON. I chose not to add a handler for it, because the assignment does not ask for one and nothing is saved.

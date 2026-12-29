@@ -1,0 +1,20 @@
+meta {
+  name: reject-blank-text
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseURL}}/quotes
+  body: json
+  auth: none
+}
+
+body:json {
+  { "text": " " }
+}
+
+assert {
+  res.status: eq 400
+  res.body.error: eq text must be a non-empty string
+}
