@@ -1,0 +1,20 @@
+meta {
+  name: reject-missing-text
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseURL}}/quotes
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 400
+  res.body.error: eq text must be a non-empty string
+}

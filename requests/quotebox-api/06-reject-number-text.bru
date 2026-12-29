@@ -1,0 +1,20 @@
+meta {
+  name: reject-number-text
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseURL}}/quotes
+  body: json
+  auth: none
+}
+
+body:json {
+  { "text": 42 }
+}
+
+assert {
+  res.status: eq 400
+  res.body.error: eq text must be a non-empty string
+}
